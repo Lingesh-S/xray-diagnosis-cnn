@@ -15,13 +15,14 @@ heatmaps, and serves the model through a **Streamlit** web app.
 
 ## Results
 
-MobileNetV2 (ImageNet weights) evaluated on the **624-image official test set**, which is never
+The models below were evaluated on the **624-image official test set**, which is never
 used for training, model selection or threshold tuning:
 
-| Model | Threshold | Accuracy | Pneumonia recall | Specificity | Precision | F1 | ROC-AUC |
+| Model (MobileNetV2 unless noted) | Threshold | Accuracy | Pneumonia recall | Specificity | Precision | F1 | ROC-AUC |
 |---|---|---|---|---|---|---|---|
 | Frozen backbone | 0.50 | 83.8% | 99.0% | 58.5% | 79.9% | 0.884 | 0.967 |
 | Frozen backbone | 0.72 (tuned on val) | 87.0% | 98.2% | 68.4% | 83.8% | 0.904 | 0.967 |
+| Custom CNN from scratch (128px) | 0.80 (tuned on val) | 81.3% | 99.0% | 51.7% | 77.4% | 0.868 | 0.955 |
 | **Fine-tuned (last 40 layers)** | **0.81 (tuned on val)** | **89.1%** | **98.7%** | **73.1%** | **85.9%** | **0.919** | **0.974** |
 
 | Confusion matrix (fine-tuned) | ROC curve |

@@ -27,7 +27,7 @@ through a simple Streamlit web app.
 | # | Goal | Success metric | Status |
 |---|------|----------------|--------|
 | G1 | Reproducible data pipeline for the Kaggle *Chest X-Ray Images (Pneumonia)* dataset | One command downloads/organises data; train/val/test splits are deterministic | ✅ |
-| G2 | Baseline custom CNN | Test accuracy ≥ 85% | ⏳ Not trained on real data yet |
+| G2 | Baseline custom CNN | Test accuracy ≥ 85% | 🟡 81.3% accuracy at 128px (target 85%), 99.0% recall; see progress report 2026-12-14 |
 | G3 | Transfer-learning model (MobileNetV2 / EfficientNetB0) | Test accuracy ≥ 90%, pneumonia recall ≥ 95% | 🟡 89.1% accuracy (target 90%), 98.7% recall |
 | G4 | Proper evaluation | Accuracy, precision, recall, F1, ROC-AUC, confusion matrix saved to `reports/` | ✅ |
 | G5 | Explainability | Grad-CAM heatmap overlay for any input image | ✅ |
