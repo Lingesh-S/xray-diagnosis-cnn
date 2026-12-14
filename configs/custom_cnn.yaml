@@ -1,0 +1,22 @@
+# Baseline from-scratch CNN. Smaller images keep CPU training practical:
+# at 224x224 one epoch takes ~25 minutes on a laptop CPU.
+seed: 42
+
+data:
+  root: data/chest_xray
+  classes: [NORMAL, PNEUMONIA]
+  image_size: [128, 128]
+  batch_size: 32
+  val_fraction: 0.1
+
+model:
+  name: custom_cnn
+  dropout: 0.3
+  fine_tune_layers: 0
+
+train:
+  epochs: 12
+  learning_rate: 0.001
+  early_stopping_patience: 4
+  use_class_weights: true
+  output_dir: models
