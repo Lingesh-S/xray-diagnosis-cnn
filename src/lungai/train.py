@@ -51,7 +51,13 @@ def train(
     data_cfg, model_cfg, train_cfg = config["data"], config["model"], config["train"]
     image_size = tuple(data_cfg["image_size"])
 
-    splits = make_splits(data_cfg["root"], data_cfg["classes"], data_cfg["val_fraction"], seed)
+    splits = make_splits(
+        data_cfg["root"],
+        data_cfg["classes"],
+        data_cfg["val_fraction"],
+        seed,
+        by_patient=data_cfg.get("split_by_patient", False),
+    )
     train_ds = make_dataset(
         splits["train"],
         image_size,

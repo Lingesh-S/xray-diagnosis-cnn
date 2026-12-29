@@ -9,12 +9,13 @@ Expected layout::
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import tensorflow as tf
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedGroupKFold, train_test_split
 from sklearn.utils.class_weight import compute_class_weight
 
 IMAGE_EXTENSIONS = {".jpeg", ".jpg", ".png"}
@@ -45,13 +46,30 @@ def list_images(split_dir: str | Path, classes: list[str]) -> Split:
     return Split(paths, labels)
 
 
+def patient_id(path: str | Path) -> str:
+    """Patient identifier taken from the file name (``person12_bacteria_3`` -> ``person12``).
+
+    Files that match neither Kaggle naming scheme count as their own patient.
+    """
+    name = Path(path).stem
+    match = re.match(r"person\d+|(?:NORMAL2-)?IM-\d+", name)
+    return match.group(0) if match else name
+
+
 def make_splits(
-    root: str | Path, classes: list[str], val_fraction: float = 0.1, seed: int = 42
+    root: str | Path,
+    classes: list[str],
+    val_fraction: float = 0.1,
+    seed: int = 42,
+    by_patient: bool = False,
 ) -> dict[str, Split]:
     """Build train/val/test splits.
 
     The official Kaggle validation folder only has 16 images, so train and val
     are pooled and a stratified, seeded validation split is carved out instead.
+
+    Many patients have several images. ``by_patient`` keeps all images of a patient
+    on the same side of the split, so validation scores are not inflated.
     """
     root = Path(root)
     train = list_images(root / "train", classes)
@@ -62,6 +80,16 @@ def make_splits(
     pooled_labels = train.labels + val.labels
     if not pooled_paths:
         raise FileNotFoundError(f"No training images found under {root}. Run scripts/download_data.py first.")
+
+    if by_patient:
+        folds = StratifiedGroupKFold(n_splits=round(1 / val_fraction), shuffle=True, random_state=seed)
+        groups = [patient_id(p) for p in pooled_paths]
+        tr_idx, va_idx = next(folds.split(pooled_paths, pooled_labels, groups))
+        return {
+            "train": Split([pooled_paths[i] for i in tr_idx], [pooled_labels[i] for i in tr_idx]),
+            "val": Split([pooled_paths[i] for i in va_idx], [pooled_labels[i] for i in va_idx]),
+            "test": test,
+        }
 
     tr_p, va_p, tr_y, va_y = train_test_split(
         pooled_paths,

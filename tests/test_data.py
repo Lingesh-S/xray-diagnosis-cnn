@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from conftest import CLASSES
-from lungai.data import augmentation, class_weights, list_images, make_dataset, make_splits
+from lungai.data import augmentation, class_weights, list_images, make_dataset, make_splits, patient_id
 
 
 def test_list_images_labels(fake_dataset):
@@ -60,3 +60,31 @@ def test_augmentation_keeps_shape_and_range(strength):
 def test_augmentation_rejects_unknown_strength():
     with pytest.raises(ValueError, match="Unknown augmentation"):
         augmentation("extreme")
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("person12_bacteria_46.jpeg", "person12"),
+        ("IM-0115-0001.jpeg", "IM-0115"),
+        ("NORMAL2-IM-0501-0001-0002.jpeg", "NORMAL2-IM-0501"),
+        ("other.png", "other"),
+    ],
+)
+def test_patient_id(name, expected):
+    assert patient_id(f"some/dir/{name}") == expected
+
+
+def test_split_by_patient_keeps_patients_apart(tmp_path):
+    for cls, pattern in (("NORMAL", "IM-{:04d}-{:04d}.jpeg"), ("PNEUMONIA", "person{}_virus_{}.jpeg")):
+        folder = tmp_path / "train" / cls
+        folder.mkdir(parents=True)
+        for patient in range(20):
+            for image in range(3):
+                (folder / pattern.format(patient, image)).touch()
+    splits = make_splits(tmp_path, CLASSES, val_fraction=0.2, by_patient=True)
+    train_ids = {patient_id(p) for p in splits["train"].paths}
+    val_ids = {patient_id(p) for p in splits["val"].paths}
+    assert train_ids.isdisjoint(val_ids)
+    assert len(splits["train"]) + len(splits["val"]) == 120
+    assert set(splits["val"].labels) == {0, 1}

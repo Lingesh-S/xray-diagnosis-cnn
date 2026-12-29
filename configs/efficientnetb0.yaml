@@ -8,6 +8,7 @@ data:
   image_size: [224, 224]
   batch_size: 32
   val_fraction: 0.1
+  split_by_patient: true # no patient appears in both train and val
   augmentation: strong   # light or strong
 
 model:

@@ -105,7 +105,13 @@ def predict_split(model: tf.keras.Model, split: Split, config: dict) -> tuple[np
 def tune_threshold(model: tf.keras.Model, config: dict) -> float:
     """Pick the decision threshold on the validation split (never on the test set)."""
     data_cfg = config["data"]
-    splits = make_splits(data_cfg["root"], data_cfg["classes"], data_cfg["val_fraction"], config["seed"])
+    splits = make_splits(
+        data_cfg["root"],
+        data_cfg["classes"],
+        data_cfg["val_fraction"],
+        config["seed"],
+        by_patient=data_cfg.get("split_by_patient", False),
+    )
     y_true, y_prob = predict_split(model, splits["val"], config)
     return select_threshold(y_true, y_prob)
 
