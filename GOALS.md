@@ -15,7 +15,7 @@ X-rays takes trained radiologists, who are in short supply in many regions.
 **LungAI** is an end-to-end deep learning project that classifies chest X-ray
 images as **NORMAL** or **PNEUMONIA** with a Convolutional Neural Network, shows
 *why* the model made its decision with Grad-CAM heatmaps, and exposes the model
-through a simple Streamlit web app.
+through a FastAPI backend and a React web app.
 
 > ⚠️ This is an educational / portfolio project. It is **not** a medical device
 > and must not be used for real clinical diagnosis.
@@ -31,7 +31,7 @@ through a simple Streamlit web app.
 | G3 | Transfer-learning model (MobileNetV2 / EfficientNetB0) | Test accuracy ≥ 90%, pneumonia recall ≥ 95% | 🟡 89.1% accuracy (target 90%), 98.7% recall |
 | G4 | Proper evaluation | Accuracy, precision, recall, F1, ROC-AUC, confusion matrix saved to `reports/` | ✅ |
 | G5 | Explainability | Grad-CAM heatmap overlay for any input image | ✅ |
-| G6 | Interactive demo | `streamlit run streamlit_app.py` → upload image → prediction + confidence + heatmap | ✅ |
+| G6 | Interactive demo | `python -m lungai.api` → upload image → prediction + confidence + heatmap | ✅ |
 | G7 | Engineering quality | Modular `src/` package, config file, unit tests, GitHub Actions CI | ✅ |
 | G8 | Documentation | README with setup, training, results and screenshots | ✅ |
 
@@ -76,13 +76,14 @@ xray-diagnosis-cnn/
 │   ├── gradcam.py             # Grad-CAM explainability    (Phase 2)
 │   └── predict.py             # single-image inference     (Phase 2)
 ├── scripts/download_data.py   # Kaggle download helper
-├── streamlit_app.py           # web demo                   (Phase 3)
+├── src/lungai/api/            # FastAPI backend            (Phase 5)
+├── frontend/                  # React web app              (Phase 5)
 ├── tests/                     # pytest unit tests
 └── .github/workflows/ci.yml   # lint + tests               (Phase 3)
 ```
 
 **Stack:** Python 3.10+, TensorFlow/Keras, NumPy, Matplotlib,
-scikit-learn, Streamlit, pytest.
+scikit-learn, FastAPI, React, TypeScript, Tailwind CSS, pytest.
 
 ---
 
@@ -98,11 +99,12 @@ Pace: at most 3–4 commits per working day; a progress report every 2 days in
 | 2 — Evaluation & Explainability | `feature/evaluation-gradcam` | `evaluate.py`, metrics/plots, `gradcam.py`, `predict.py` CLI, tests | ✅ Merged (PR #2) |
 | 3 — Web App & CI | `feature/streamlit-app` | `streamlit_app.py`, GitHub Actions CI (lint + tests) | ✅ Merged (PR #3) |
 | 4 — Polish | `feature/docs-results` | Real training + fine-tuning, threshold tuning, README rewrite, results, screenshots, model card | 🚧 On branch, awaiting PR |
+| 5 — Modern web app | `feature/web-app` | FastAPI backend and React frontend replacing the Streamlit demo | 🚧 In progress |
 
 ### Definition of done (whole project)
 - [x] `python scripts/download_data.py` prepares the dataset
 - [x] `python -m lungai.train --model mobilenetv2` trains and saves a model
 - [x] `python -m lungai.evaluate` writes metrics + confusion matrix to `reports/`
 - [x] `python -m lungai.predict path/to/xray.jpeg` prints label + confidence
-- [x] `streamlit run streamlit_app.py` serves the demo with Grad-CAM
+- [x] `python -m lungai.api` serves the web app with Grad-CAM
 - [x] CI is green on every PR

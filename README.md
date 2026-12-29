@@ -6,12 +6,12 @@
 
 An end-to-end deep learning project that classifies pediatric chest X-rays as **NORMAL** or
 **PNEUMONIA** with a convolutional neural network, explains each prediction with **Grad-CAM**
-heatmaps, and serves the model through a **Streamlit** web app.
+heatmaps, and serves the model through a **FastAPI** backend and a **React** web app.
 
 > **Research use only.** This is an educational project, not a medical device. Do not use it to
 > diagnose real patients.
 
-![LungAI app predicting pneumonia with a Grad-CAM heatmap](docs/images/app_pneumonia.png)
+![LungAI analysis screen with a Grad-CAM heatmap over a chest X-ray](docs/images/app_result.png)
 
 ## Results
 
@@ -48,11 +48,17 @@ See the [model card](docs/model_card.md) for data, intended use and limitations.
 - **Evaluation**: accuracy, precision, recall, specificity, F1, ROC-AUC, confusion matrix and ROC
   curve, with validation-based threshold tuning.
 - **Explainability**: Grad-CAM heatmaps for every supported model.
-- **Web app**: upload an X-ray, see the prediction, confidence and heatmap, adjust the threshold.
+- **Web app**: drag in an X-ray, preview it, run a model and read the result. The Grad-CAM heatmap can
+  be overlaid with adjustable opacity, wiped across the X-ray or shown side by side, and the decision
+  threshold updates the result live. Works on desktop, tablet and phone, in light and dark themes.
+- **API**: typed FastAPI endpoints with validation and consistent error messages.
 - **Pretrained model**: published as a GitHub release, downloadable with one command or from the app.
-- **Quality**: 34 pytest tests, ruff lint and format checks, GitHub Actions CI on every pull request.
+- **Quality**: pytest and Vitest suites, ruff, oxlint and TypeScript checks, GitHub Actions CI on every
+  pull request.
 
 ## Quick start
+
+Needs Python 3.10+ and, for the web app, [Node.js](https://nodejs.org) 22.12+.
 
 ```bash
 git clone https://github.com/Lingesh-S/xray-diagnosis-cnn.git
@@ -67,8 +73,12 @@ pip install -e .
 
 ```bash
 python scripts/download_model.py
-streamlit run streamlit_app.py
+npm --prefix frontend ci
+npm --prefix frontend run build
+python -m lungai.api
 ```
+
+Then open <http://127.0.0.1:8000>.
 
 This downloads the fine-tuned MobileNetV2 (about 10 MB) and its tuned threshold from the
 [v1.0.0 release](https://github.com/Lingesh-S/xray-diagnosis-cnn/releases/tag/v1.0.0) into
@@ -120,13 +130,23 @@ python -m lungai.predict path/to/xray.jpeg --model-path models/mobilenetv2_ft.ke
 ### 5. Run the web app
 
 ```bash
-streamlit run streamlit_app.py
+npm --prefix frontend ci && npm --prefix frontend run build   # once, and after frontend changes
+python -m lungai.api                                          # http://127.0.0.1:8000
 ```
 
-The app lists every model in `models/`, preselects the newest one and starts from its tuned
-threshold.
+One Python process serves both the API and the built web app. The app lists every model in `models/`,
+preselects the newest one and starts from its tuned threshold.
 
-![LungAI app classifying a normal X-ray](docs/images/app_normal.png)
+| Endpoint | What it does |
+|---|---|
+| `GET /api/models` | Installed models, newest first, with their thresholds |
+| `POST /api/models/pretrained` | Download the released model into `models/` |
+| `POST /api/predictions` | Classify an uploaded image; returns the scores and the Grad-CAM layer |
+| `GET /api/health` | Liveness check |
+
+Interactive API docs are at `/api/docs`. Set `LUNGAI_MODELS_DIR` to read models from another folder.
+
+![LungAI home screen with the upload area](docs/images/app_home.png)
 
 ## Project structure
 
@@ -134,6 +154,7 @@ threshold.
 xray-diagnosis-cnn/
 ├── configs/config.yaml        # hyper-parameters and paths
 ├── src/lungai/
+│   ├── api/                   # FastAPI app: endpoints, inference service, errors
 │   ├── data.py                # discovery, splitting, tf.data pipelines, augmentation
 │   ├── model.py               # custom CNN and transfer-learning builders
 │   ├── train.py               # training and fine-tuning entry point
@@ -144,7 +165,7 @@ xray-diagnosis-cnn/
 │   └── predict.py             # single-image inference CLI
 ├── scripts/download_data.py   # Kaggle download helper
 ├── scripts/download_model.py  # pretrained model download
-├── streamlit_app.py           # web demo
+├── frontend/                  # React + TypeScript + Tailwind web app (Vite)
 ├── tests/                     # pytest suite (synthetic data, no download needed)
 ├── docs/                      # model card, progress notes, images
 └── .github/workflows/ci.yml   # lint and tests on every PR
@@ -158,12 +179,23 @@ ruff check .           # lint
 ruff format .          # format
 ```
 
+To work on the web app, run the API and the Vite dev server in two terminals and open
+<http://localhost:5173>:
+
+```bash
+python -m lungai.api --reload
+npm --prefix frontend run dev
+```
+
+`npm --prefix frontend run lint`, `run typecheck` and `test` run the frontend checks.
+
 Project goals and the roadmap are in [GOALS.md](GOALS.md); progress notes are in
 [docs/progress/](docs/progress/).
 
 ## Tech stack
 
-Python, TensorFlow/Keras, NumPy, scikit-learn, Matplotlib, Streamlit, pytest, ruff, GitHub Actions.
+Python, TensorFlow/Keras, NumPy, scikit-learn, Matplotlib, FastAPI, pytest, ruff, React, TypeScript,
+Vite, Tailwind CSS, Radix UI, Vitest, GitHub Actions.
 
 ## License
 
