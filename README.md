@@ -24,6 +24,7 @@ used for training, model selection or threshold tuning:
 | Frozen backbone | 0.72 (tuned on val) | 87.0% | 98.2% | 68.4% | 83.8% | 0.904 | 0.967 |
 | Custom CNN from scratch (128px) | 0.80 (tuned on val) | 81.3% | 99.0% | 51.7% | 77.4% | 0.868 | 0.955 |
 | **Fine-tuned (last 40 layers)** | **0.81 (tuned on val)** | **89.1%** | **98.7%** | **73.1%** | **85.9%** | **0.919** | **0.974** |
+| EfficientNetB0 fine-tuned (last 100 layers) | 0.64 (tuned on val) | 88.6% | 97.9% | 73.1% | 85.8% | 0.915 | 0.970 |
 
 | Confusion matrix (fine-tuned) | ROC curve |
 |---|---|
@@ -51,7 +52,7 @@ See the [model card](docs/model_card.md) for data, intended use and limitations.
 - **Explainability**: Grad-CAM heatmaps for every supported model.
 - **Web app**: upload an X-ray, see the prediction, confidence and heatmap, adjust the threshold.
 - **Pretrained model**: published as a GitHub release, downloadable with one command or from the app.
-- **Quality**: 34 pytest tests, ruff lint and format checks, GitHub Actions CI on every pull request.
+- **Quality**: 42 pytest tests, ruff lint and format checks, GitHub Actions CI on every pull request.
 
 ## Quick start
 
@@ -102,6 +103,16 @@ python -m lungai.train --model mobilenetv2 --init-from models/mobilenetv2.keras 
 
 On a laptop CPU, stage 1 takes about an hour (20 epochs) and stage 2 about 15 minutes (10 epochs).
 All hyper-parameters live in [`configs/config.yaml`](configs/config.yaml).
+
+EfficientNetB0 has its own config, with stronger augmentation and a patient-level validation split:
+
+```bash
+python -m lungai.train --config configs/efficientnetb0.yaml
+python -m lungai.train --config configs/efficientnetb0.yaml --init-from models/efficientnetb0.keras \
+    --fine-tune-layers 100 --learning-rate 1e-5 --epochs 10 --run-name efficientnetb0_ft
+python -m lungai.evaluate --config configs/efficientnetb0.yaml \
+    --model-path models/efficientnetb0_ft.keras --tune-threshold
+```
 
 ### 3. Evaluate
 
