@@ -25,6 +25,16 @@ RELEASE_FILES = {
     "mobilenetv2_ft_threshold.json": "333eb57f028b950d810c6393c90e8de9e05d8da9a5fc52d4cb5dec42a9d264d7",
 }
 
+# Results of the released model on the 624-image official test set at its tuned
+# threshold (see docs/model_card.md). Update together with RELEASE_FILES.
+RELEASE_EVALUATION = {
+    "test_images": 624,
+    "accuracy": 0.891,
+    "recall": 0.987,
+    "specificity": 0.731,
+    "roc_auc": 0.974,
+}
+
 
 def release_url() -> str:
     """Base URL of the release assets (override with ``LUNGAI_RELEASE_URL``)."""
