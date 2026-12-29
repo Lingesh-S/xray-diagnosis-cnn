@@ -1,7 +1,8 @@
+import numpy as np
 import pytest
 
 from conftest import CLASSES
-from lungai.data import class_weights, list_images, make_dataset, make_splits
+from lungai.data import augmentation, class_weights, list_images, make_dataset, make_splits
 
 
 def test_list_images_labels(fake_dataset):
@@ -46,3 +47,16 @@ def test_make_dataset_shapes(fake_dataset, training):
     assert images.shape == (4, 64, 64, 3)
     assert labels.shape == (4,)
     assert float(images.numpy().max()) <= 255.0 + 1e-3
+
+
+@pytest.mark.parametrize("strength", ["light", "strong"])
+def test_augmentation_keeps_shape_and_range(strength):
+    images = np.random.default_rng(0).uniform(0, 255, size=(2, 32, 32, 3)).astype("float32")
+    out = augmentation(strength)(images, training=True).numpy()
+    assert out.shape == images.shape
+    assert out.min() >= 0 and out.max() <= 255
+
+
+def test_augmentation_rejects_unknown_strength():
+    with pytest.raises(ValueError, match="Unknown augmentation"):
+        augmentation("extreme")

@@ -92,17 +92,30 @@ def load_image(path: tf.Tensor, image_size: tuple[int, int]) -> tf.Tensor:
     return decode_image(tf.io.read_file(path), image_size)
 
 
-def augmentation() -> tf.keras.Sequential:
-    """Light, anatomy-preserving augmentation (no vertical flips)."""
-    return tf.keras.Sequential(
-        [
+def augmentation(strength: str = "light") -> tf.keras.Sequential:
+    """Anatomy-preserving augmentation (no flips).
+
+    ``strong`` widens the geometric ranges and varies exposure, because the test
+    images differ from the training images in brightness and contrast.
+    """
+    if strength == "light":
+        aug_layers = [
             tf.keras.layers.RandomRotation(0.05),
             tf.keras.layers.RandomZoom(0.1),
             tf.keras.layers.RandomTranslation(0.05, 0.05),
             tf.keras.layers.RandomContrast(0.1),
-        ],
-        name="augmentation",
-    )
+        ]
+    elif strength == "strong":
+        aug_layers = [
+            tf.keras.layers.RandomRotation(0.05),
+            tf.keras.layers.RandomZoom(0.2),
+            tf.keras.layers.RandomTranslation(0.1, 0.1),
+            tf.keras.layers.RandomContrast(0.3),
+            tf.keras.layers.RandomBrightness(0.2, value_range=(0, 255)),
+        ]
+    else:
+        raise ValueError(f"Unknown augmentation '{strength}'. Choose light or strong.")
+    return tf.keras.Sequential(aug_layers, name="augmentation")
 
 
 def make_dataset(
@@ -111,6 +124,7 @@ def make_dataset(
     batch_size: int,
     training: bool = False,
     seed: int = 42,
+    augment: str = "light",
 ) -> tf.data.Dataset:
     """Create a batched ``tf.data.Dataset`` yielding ``(image, label)`` pairs.
 
@@ -123,6 +137,6 @@ def make_dataset(
     ds = ds.map(lambda p, y: (load_image(p, image_size), y), num_parallel_calls=AUTOTUNE)
     ds = ds.batch(batch_size)
     if training:
-        aug = augmentation()
+        aug = augmentation(augment)
         ds = ds.map(lambda x, y: (aug(x, training=True), y), num_parallel_calls=AUTOTUNE)
     return ds.prefetch(AUTOTUNE)

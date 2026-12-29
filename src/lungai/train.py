@@ -52,7 +52,14 @@ def train(
     image_size = tuple(data_cfg["image_size"])
 
     splits = make_splits(data_cfg["root"], data_cfg["classes"], data_cfg["val_fraction"], seed)
-    train_ds = make_dataset(splits["train"], image_size, data_cfg["batch_size"], training=True, seed=seed)
+    train_ds = make_dataset(
+        splits["train"],
+        image_size,
+        data_cfg["batch_size"],
+        training=True,
+        seed=seed,
+        augment=data_cfg.get("augmentation", "light"),
+    )
     val_ds = make_dataset(splits["val"], image_size, data_cfg["batch_size"])
     print(f"Images: train={len(splits['train'])} val={len(splits['val'])} test={len(splits['test'])}")
 
