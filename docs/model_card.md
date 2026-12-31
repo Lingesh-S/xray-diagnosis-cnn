@@ -74,5 +74,5 @@ Comparison with earlier stages is in the [README](../README.md#results).
 
 ## Ethical considerations
 Any real-world use would need prospective validation on the target population, regulatory
-approval and a clinician in the loop. The Streamlit app shows a "research use only" notice for
+approval and a clinician in the loop. The web app shows a "research use only" notice for
 this reason.

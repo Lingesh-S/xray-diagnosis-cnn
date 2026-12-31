@@ -14,6 +14,10 @@ logs/
 *.keras
 *.h5
 
+# Frontend
+node_modules/
+dist/
+
 # IDE / OS
 .vscode/
 .idea/

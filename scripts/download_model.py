@@ -25,7 +25,7 @@ def main() -> None:
     print(f"Downloading pretrained model ({RELEASE_TAG}) into {args.dest} ...")
     for path in download_pretrained(args.dest):
         print(f"  {path.name}")
-    print("Done. Run `streamlit run streamlit_app.py` to try it.")
+    print("Done. Run `python -m lungai.api` to try it.")
 
 
 if __name__ == "__main__":
